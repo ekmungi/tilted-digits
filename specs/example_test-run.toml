@@ -1,0 +1,62 @@
+# An example of the settings of a test run: the kept model of exp-001, scored on the test part of the split mnist-v1 by
+# run_eval.py. Copy it to specs/exp-NNN_<slug>.toml, where exp-NNN is the next free number of this project, write that
+# number into id below, and leave this file as it is.
+# Everything below is recorded before the test. The script stops when the model file has another checksum, and it
+# counts this reading before it opens a test image. Start it with:
+#   python run_eval.py --spec specs/exp-NNN_<slug>.toml --exp exp-NNN --run-id run-001
+
+[experiment]
+id = "exp-002"
+task = "digit recognition"   # the same task as the training run
+pipeline = "evaluate"
+question = "Does the kept model of exp-001 reach its target on the MNIST test images?"
+hypothesis = "State the score you expect and the target that decides, with numbers."
+kind = "confirm"   # "explore" tries an idea; "confirm" reproduces or checks a result
+
+[data]
+name = "MNIST"
+mode = "fetch"   # the dataset's own source.md decides; a mode here that disagrees with it stops the run
+source = "state where the data comes from"
+class = "public"
+split = "mnist-v1"   # the split folder data/MNIST/splits/mnist-v1, the one exp-001 trained on
+
+[evaluate]
+role = "test"              # "validation" for a trial; a test run never runs in scratch
+metric = "accuracy"        # the headline score
+baseline = "state the score this model is compared with"
+groups = []                # subgroups that get a score of their own, for example the digits "3" and "8"
+confidence_limit = 0.01    # predictions below it are not saved
+cutoffs = []               # an empty list means that the task has no detection cut-off
+seed = 0                   # the seed of the resampling behind each interval
+batch_size = 1000
+
+[[evaluate.data]]
+dataset = "MNIST"
+part = "test"
+split = "mnist-v1"
+
+[[evaluate.models]]
+name = "model"
+architecture = "cnn"
+run = "exp-001/run-001"    # or source = "where a model from elsewhere comes from"
+file = "best.pt"           # the kept model that metrics.json of that run names
+sha256 = "copy the sha256 of the kept model from metrics.json of exp-001/run-001"
+
+[[evaluate.targets]]
+name = "accuracy"
+group = "all"
+value = 0.98
+better = "higher"
+decides = true             # exactly one target decides the result of the run
+
+[budget]
+# A T4 is free only on an account without paid compute units. Once the account holds paid units, Colab takes about 1.3 of them
+# for each hour of a T4, retries included: write what the run may take below, and have it approved before the run. What a CPU machine takes was
+# not measured, and the budget check does not count it.
+hardware = "T4 or CPU"
+max_hours = 0.5
+max_compute_units = 0      # 0 fits the CPU, or an account without paid units
+max_retries = 0   # a test run is never started again under its number; a new attempt gets the next run number
+
+[stopping]
+ask_if = "the heartbeat is older than 120 seconds"

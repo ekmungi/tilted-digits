@@ -1,0 +1,41 @@
+# Experiment specification for exp-001. Fill in every value before the first run; the skill reads it to check the budget and the data.
+
+[experiment]
+id = "exp-001"
+task = "digit recognition"   # what the model does; run.json records it, and train.py and run_eval.py refuse a file without it
+question = "State the question this run answers, in one sentence."
+hypothesis = "State what you expect, with a number, and what would count as failing."
+kind = "explore"   # "explore" tries an idea; "confirm" reproduces or checks a result
+
+[data]
+name = "MNIST"
+mode = "fetch"   # fetch: the data store downloads the links in data/<name>/source.md. store: a person put the files in raw/.
+                 # The dataset's own source.md decides; a mode here that disagrees with it stops the run.
+source = "state where the data comes from"
+class = "public"   # public, approved or restricted; restricted data never goes to Colab without approval
+split = "mnist-v1"   # the split folder data/MNIST/splits/mnist-v1, written once by make_split.py at stage 1
+
+[train]
+epochs = 3
+batch_size = 128
+lr = 0.001
+seed = 0
+checkpoint_every = 100
+heartbeat_every_s = 5.0
+headline = "accuracy"      # the main score, measured on the validation data after training
+confidence_limit = 0.01    # predictions less confident than this are not saved
+train_score_items = 5000   # the size of the training sample, drawn with the seed, that the kept model is scored on
+train_limit = 0            # 0 means the whole training part; a number takes a seeded subset of that many items, for a short run
+val_limit = 0              # the same for the validation part
+
+[budget]
+# A T4 is free only on an account without paid compute units. Once the account holds paid units, Colab takes about 1.3 of them
+# for each hour of a T4, retries included: write what the run may take below, and have it approved before the run. What a CPU machine takes was
+# not measured, and the budget check does not count it.
+hardware = "T4 or CPU"     # another graphics card or a TPU needs approval; never choose a TPU, the code needs CUDA
+max_hours = 0.5
+max_compute_units = 0      # 0 fits the CPU, or an account without paid units
+max_retries = 2
+
+[stopping]
+ask_if = "validation accuracy is below the chance level after epoch 1, or the heartbeat is older than 120 seconds"

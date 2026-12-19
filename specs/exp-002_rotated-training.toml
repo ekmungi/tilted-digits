@@ -1,0 +1,41 @@
+# Experiment specification for exp-002, the one quick-mode round of improvement on exp-001.
+# The same reader is trained with each training picture turned by a random angle of up to 45 degrees either way.
+
+[experiment]
+id = "exp-002"
+task = "digit recognition"
+question = "Does turning each training picture by a random angle of up to 45 degrees let the reader read tilted digits as well as upright ones?"
+hypothesis = "Quick mode, a prototype result: about 97 percent of the tilted validation digits are read correctly, against the first result of exp-001."
+kind = "explore"
+
+[data]
+name = "MNIST"
+mode = "fetch"
+source = "The MNIST files of Yann LeCun and Corinna Cortes, from the mirror torchvision reads; licence CC BY-SA 3.0"
+class = "public"
+split = "mnist-v1"
+
+[train]
+epochs = 3
+batch_size = 128
+lr = 0.001
+seed = 0
+checkpoint_every = 100
+heartbeat_every_s = 5.0
+headline = "accuracy"
+confidence_limit = 0.01
+train_score_items = 5000
+train_limit = 0
+val_limit = 0
+augment = true             # the one change: a random rotation and a shift of up to 10 percent on every training picture
+augment_degrees = 45.0     # the rotation reaches the tilt the reader is judged on
+val_tilt = 45.0
+
+[budget]
+hardware = "T4"
+max_hours = 0.5
+max_compute_units = 2.0
+max_retries = 2
+
+[stopping]
+ask_if = "validation accuracy is below the chance level after epoch 1, or the heartbeat is older than 120 seconds"

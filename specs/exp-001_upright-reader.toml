@@ -1,0 +1,41 @@
+# Experiment specification for exp-001, a quick-mode prototype: the first result of the project.
+# The reader is trained on upright digits and judged on the tilted validation pictures.
+
+[experiment]
+id = "exp-001"
+task = "digit recognition"   # what the model does; run.json records it, and train.py and run_eval.py refuse a file without it
+question = "How well does a small reader trained only on upright digits read digits tilted by up to 45 degrees either way?"
+hypothesis = "Quick mode, a prototype result: about 75 to 85 percent of the tilted validation digits are read correctly; nothing counts as failing in quick mode."
+kind = "explore"   # "explore" tries an idea; "confirm" reproduces or checks a result
+
+[data]
+name = "MNIST"
+mode = "fetch"   # the dataset's source.md says fetch: each machine downloads the four published files and checks them
+source = "The MNIST files of Yann LeCun and Corinna Cortes, from the mirror torchvision reads; licence CC BY-SA 3.0"
+class = "public"
+split = "mnist-v1"   # the split folder data/MNIST/splits/mnist-v1, written once by make_split.py
+
+[train]
+epochs = 3
+batch_size = 128
+lr = 0.001
+seed = 0
+checkpoint_every = 100
+heartbeat_every_s = 5.0
+headline = "accuracy"      # the main score, measured on the tilted validation pictures after training
+confidence_limit = 0.01
+train_score_items = 5000
+train_limit = 0
+val_limit = 0
+augment = false            # upright training pictures only
+val_tilt = 45.0            # each validation picture turned by its fixed angle of up to 45 degrees either way
+
+[budget]
+# The account holds paid compute units, so a T4 is charged at about 1.3 units an hour. Three epochs take a few minutes.
+hardware = "T4"
+max_hours = 0.5
+max_compute_units = 2.0    # covers 0.5 hours for the first attempt and each of two retries
+max_retries = 2
+
+[stopping]
+ask_if = "validation accuracy is below the chance level after epoch 1, or the heartbeat is older than 120 seconds"
