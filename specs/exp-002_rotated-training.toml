@@ -27,7 +27,7 @@ confidence_limit = 0.01
 train_score_items = 5000
 train_limit = 0
 val_limit = 0
-augment = true             # the one change: a random rotation and a shift of up to 10 percent on every training picture
+augment = true             # the one change: a random rotation of every training picture, redrawn as the scoring pictures are
 augment_degrees = 45.0     # the rotation reaches the tilt the reader is judged on
 val_tilt = 45.0
 

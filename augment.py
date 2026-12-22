@@ -1,5 +1,5 @@
-"""Image transforms for MNIST: normalisation, a random shift and rotation for training, and the fixed tilt of the
-validation pictures.
+"""Image transforms for MNIST: normalisation, a random rotation for training, and the fixed tilt of the validation
+pictures.
 
 The project asks how well a digit reader reads digits tilted by up to 45 degrees either way. Its validation pictures
 are therefore each turned once, by an angle that depends only on the picture's number in the MNIST training file, so
@@ -20,20 +20,22 @@ from torchvision import transforms
 # MNIST channel statistics, the standard normalisation for this dataset.
 MNIST_MEAN, MNIST_STD = 0.1307, 0.3081
 
-# The tilt of the validation pictures: up to this many degrees either way. Beyond 45 degrees a 6 and a 9 can no
-# longer be told apart, so the question stops there.
+# The tilt of the validation pictures: up to this many degrees either way. The limit is the question's own choice. A 6
+# and a 9 are still different at 45 degrees; they look alike when one of them is turned by about 90 degrees.
 VALIDATION_TILT = 45.0
 # The seed of the fixed angles; changing it changes which angle each validation picture gets, and so the measure.
 TILT_SEED = 2026
 
 
 def build_transform(augment_train=False, degrees=10.0):
-    """Returns the transform pipeline; with augment_train=True it adds a random rotation up to `degrees` either way
-    and a shift up to 10 percent."""
+    """Returns the transform pipeline; with augment_train=True it adds a random rotation up to `degrees` either
+    way about the centre, and nothing else, so that a gain in training can only come from the rotation."""
     steps = []
     if augment_train:
         # 10 degrees keeps every digit readable; the project's improvement round widens it to the tilt it is judged on.
-        steps.append(transforms.RandomAffine(degrees=degrees, translate=(0.1, 0.1)))
+        # The blending of neighbouring pixels is the one tilt_picture uses, so training and scoring redraw a turned
+        # picture the same way; the library's default would copy the nearest pixel instead.
+        steps.append(transforms.RandomRotation(degrees, interpolation=transforms.InterpolationMode.BILINEAR, fill=0))
     steps += [transforms.ToTensor(), transforms.Normalize((MNIST_MEAN,), (MNIST_STD,))]
     return transforms.Compose(steps)
 

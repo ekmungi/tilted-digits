@@ -160,7 +160,7 @@ def parse_args(argv=None):
     parser.add_argument("--keep-checkpoints", type=int, default=2)
     parser.add_argument("--model", choices=models.MODEL_NAMES, default="cnn")
     parser.add_argument("--augment", type=parse_bool, nargs="?", const=True, default=False,
-                        help="random shift and rotation on the training images; --augment false turns off what the specification turns on")
+                        help="random rotation on the training images; --augment false turns off what the specification turns on")
     parser.add_argument("--augment-degrees", type=float, default=10.0,
                         help="the largest random rotation, either way, that --augment applies to a training image")
     parser.add_argument("--val-tilt", type=float, default=0.0,

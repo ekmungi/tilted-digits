@@ -29,6 +29,7 @@ outputs are never committed either: run `python tools/strip_notebook_outputs.py`
 | The data split | `splitting.py`, `splitfolder.py`, `splitreport.py` and `make_split.py`: they write a split once, on this computer, and read it back with its checksums checked |
 | The experiment files | `measures.toml` (the measures this project agreed), `measures.py`, `expcard.py`, `afterwards.py` and `rungate.py`: a run in an experiment folder starts only when the experiment's `card.json` allows it and says why the run is done, and a test run only with the agreed targets; a card recorded afterwards for an older experiment is closed, so it takes no new run |
 | `run_eval.py`, `evalrun.py` | the test script (`pipeline = "evaluate"`), the only script that reads test data, which scores finished models on test or validation data |
+| `tilt_groups.py` | compares a finished run's validation answers for digits turned left or right, and by less than 15 or more than 35 degrees |
 | `evaluation.py` | what the test script calls to describe, predict and score your data, in the MNIST version that you replace with your own |
 | `specs/` | `exp-NNN_<slug>.toml`, one specification per experiment, with `example_test-run.toml` as an example to copy for a test run, whose file takes the number of its own experiment, and `earlier_test_readings.toml` for test readings made before the run format, if there were any |
 | `notebooks/` | `01_helpers.ipynb` (stage 2), `02_pipeline.ipynb` (stages 3 and 4) |
